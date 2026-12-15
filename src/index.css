@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid #2dd4bf;
+    outline-offset: 2px;
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Orbit-inspired night sky aurora backdrop */
+.kosmik-night-sky {
+  background:
+    linear-gradient(to top, #060f0e 0%, rgba(6, 15, 14, 0) 55%),
+    radial-gradient(70% 45% at 62% 8%, rgba(77, 166, 158, 0.14), rgba(0, 0, 0, 0) 60%),
+    radial-gradient(55% 35% at 24% 2%, rgba(52, 106, 101, 0.12), rgba(0, 0, 0, 0) 65%),
+    radial-gradient(80% 50% at 50% 0%, rgba(52, 106, 101, 0.34), rgba(52, 106, 101, 0.12) 42%, rgba(0, 0, 0, 0) 72%),
+    radial-gradient(60% 40% at 30% 12%, rgba(77, 166, 158, 0.24), rgba(77, 166, 158, 0.06) 50%, rgba(0, 0, 0, 0) 80%),
+    radial-gradient(50% 35% at 72% 8%, rgba(102, 217, 198, 0.16), rgba(102, 217, 198, 0.04) 45%, rgba(0, 0, 0, 0) 75%),
+    #060f0e;
+}
+
+/* Deferred input validation: only show after interaction */
+.kosmik-input:is(:user-invalid, .kosmik-invalid) {
+  border-color: #fb7185;
+}
+
+.kosmik-input:is(:user-invalid, .kosmik-invalid) + .kosmik-field-error {
+  display: flex;
+}
+
+.kosmik-field-error {
+  display: none;
+}

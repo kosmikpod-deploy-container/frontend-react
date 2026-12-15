@@ -1,0 +1,128 @@
+export interface User {
+  id: string
+  name: string
+  email: string
+  balance_idr: number
+  created_at: string
+}
+
+export interface AuthResult {
+  token: string
+  user: User
+}
+
+export interface HealthResponse {
+  status: string
+  services: {
+    postgres: string
+    redis: string
+    docker: string
+  }
+}
+
+export class ApiError extends Error {
+  status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? ''
+const TOKEN_STORAGE_KEY = 'kosmikpod_token'
+
+export function getStoredToken(): string | null {
+  try {
+    return window.localStorage.getItem(TOKEN_STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function setStoredToken(token: string | null): void {
+  try {
+    if (token) {
+      window.localStorage.setItem(TOKEN_STORAGE_KEY, token)
+    } else {
+      window.localStorage.removeItem(TOKEN_STORAGE_KEY)
+    }
+  } catch {
+    // Ignore storage access errors in restricted browsers
+  }
+}
+
+export function formatIDR(amount: number): string {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(amount)
+}
+
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers)
+  if (init.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
+
+  const token = getStoredToken()
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers,
+  })
+
+  const text = await res.text()
+  let parsed: unknown = null
+  if (text) {
+    try {
+      parsed = JSON.parse(text)
+    } catch {
+      parsed = null
+    }
+  }
+
+  if (!res.ok) {
+    const errMsg =
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'error' in parsed &&
+      typeof (parsed as { error: unknown }).error === 'string'
+        ? (parsed as { error: string }).error
+        : `Permintaan gagal (${res.status})`
+    throw new ApiError(res.status, errMsg)
+  }
+
+  return parsed as T
+}
+
+export const authApi = {
+  register(payload: { name: string; email: string; password: string }) {
+    return apiRequest<AuthResult>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
+  login(payload: { email: string; password: string }) {
+    return apiRequest<AuthResult>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
+  logout() {
+    return apiRequest<{ message: string }>('/api/auth/logout', {
+      method: 'POST',
+    })
+  },
+  me() {
+    return apiRequest<{ user: User }>('/api/auth/me')
+  },
+  health() {
+    return apiRequest<HealthResponse>('/health')
+  },
+}
