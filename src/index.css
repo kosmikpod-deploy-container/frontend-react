@@ -131,3 +131,380 @@ dialog.kosmik-dialog::backdrop {
     text-align: left;
   }
 }
+
+/* Orbit-inspired floating navbar & mega-menu transitions */
+.kosmik-header-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) 1rem max(1rem, env(safe-area-inset-left));
+}
+
+@media (min-width: 768px) {
+  .kosmik-header-wrapper {
+    padding: 1.25rem max(1.25rem, env(safe-area-inset-right)) 1.25rem max(1.25rem, env(safe-area-inset-left));
+  }
+}
+
+.kosmik-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.5s cubic-bezier(0.625, 0.05, 0, 1),
+    visibility 0.5s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.kosmik-overlay-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.kosmik-navbar {
+  pointer-events: auto;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background-color: rgba(20, 26, 25, 0.84);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 10px 25px -5px rgba(0, 0, 0, 0.4),
+    0 4px 10px -4px rgba(0, 0, 0, 0.25);
+  transition:
+    width 0.5s cubic-bezier(0.625, 0.05, 0, 1),
+    max-width 0.5s cubic-bezier(0.625, 0.05, 0, 1),
+    border-radius 0.4s cubic-bezier(0.625, 0.05, 0, 1),
+    background-color 0.4s ease;
+}
+
+.kosmik-nav-collapsed {
+  max-width: 60rem;
+}
+
+.kosmik-nav-collapsed.kosmik-nav-closing {
+  transition:
+    width 0.5s cubic-bezier(0.625, 0.05, 0, 1) 0.28s,
+    max-width 0.5s cubic-bezier(0.625, 0.05, 0, 1) 0.28s,
+    border-radius 0.4s cubic-bezier(0.625, 0.05, 0, 1) 0.28s;
+}
+
+.kosmik-nav-scrolled {
+  border-radius: 2.25rem;
+  max-width: 52rem;
+  background-color: rgba(16, 22, 21, 0.92);
+}
+
+.kosmik-nav-expanded {
+  backdrop-filter: none;
+  background-color: #151c1b;
+  display: flex;
+  flex-direction: column;
+  max-width: min(77.5rem, 100vw - 2.5rem);
+  max-height: calc(100dvh - 2.5rem);
+}
+
+.kosmik-nav-top {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.5rem;
+  padding: 0.75rem 1rem;
+  transition:
+    padding 0.4s cubic-bezier(0.625, 0.05, 0, 1),
+    min-height 0.4s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+@media (min-width: 768px) {
+  .kosmik-nav-top {
+    gap: 1rem;
+    min-height: 5rem;
+    padding: 0.875rem 1.25rem;
+  }
+}
+
+.kosmik-nav-scrolled .kosmik-nav-top {
+  min-height: 3.75rem;
+  padding: 0.5rem 1rem;
+}
+
+.kosmik-toggle-bars {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  display: block;
+}
+
+.kosmik-toggle-bar {
+  position: absolute;
+  top: 50%;
+  left: 0.125rem;
+  width: 1.75rem;
+  height: 0.125rem;
+  border-radius: 999px;
+  background-color: #ffffff;
+  transition: transform 0.5s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.kosmik-toggle-bar:first-child {
+  transform: translateY(-0.22rem);
+}
+
+.kosmik-toggle-bar:nth-child(2) {
+  transform: translateY(0.18rem);
+}
+
+.kosmik-nav-expanded .kosmik-toggle-bar:first-child {
+  transform: translateY(0) rotate(45deg);
+}
+
+.kosmik-nav-expanded .kosmik-toggle-bar:nth-child(2) {
+  transform: translateY(0) rotate(-45deg);
+}
+
+.kosmik-logo-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  transition: height 0.4s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.kosmik-nav-scrolled .kosmik-logo-container {
+  height: 2.25rem;
+}
+
+.kosmik-logo-layer {
+  transition:
+    opacity 0.35s cubic-bezier(0.625, 0.05, 0, 1),
+    transform 0.35s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.kosmik-logo-scrolled {
+  position: absolute;
+}
+
+.kosmik-logo-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+}
+
+/* Staggered letter wave button (Orbit-style white pill CTA) */
+.kosmik-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  color: #090d0c;
+  border-radius: 999px;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+@media (min-width: 768px) {
+  .kosmik-cta-btn {
+    padding: 0.7rem 1.5rem;
+  }
+}
+
+.kosmik-cta-btn:hover {
+  background-color: #f0fdfa;
+  transform: scale(1.04);
+}
+
+.kosmik-cta-text-wrap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 1.35em;
+  line-height: 1.35em;
+}
+
+.kosmik-cta-default,
+.kosmik-cta-hover {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.kosmik-cta-default span,
+.kosmik-cta-hover span {
+  display: inline-block;
+  transition: transform 0.38s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+.kosmik-cta-default span {
+  transform: translateY(0);
+}
+
+.kosmik-cta-hover {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.kosmik-cta-hover span {
+  transform: translateY(110%);
+}
+
+.kosmik-cta-btn:hover .kosmik-cta-default span {
+  transform: translateY(-110%);
+}
+
+.kosmik-cta-btn:hover .kosmik-cta-hover span {
+  transform: translateY(0);
+}
+
+/* Expandable mega-menu drawer */
+.kosmik-nav-bottom {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  transition: grid-template-rows 0.45s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.kosmik-nav-expanded .kosmik-nav-bottom {
+  grid-template-rows: 1fr;
+  min-height: 0;
+  transition: grid-template-rows 0.55s cubic-bezier(0.625, 0.05, 0, 1) 0.12s;
+}
+
+.kosmik-nav-bottom-overflow {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.kosmik-nav-expanded .kosmik-nav-bottom-overflow {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.kosmik-index-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.5rem 0 0.5rem 1.25rem;
+}
+
+.kosmik-index-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background-color: #2dd4bf;
+  box-shadow: 0 0 14px rgba(45, 212, 191, 0.75);
+  transition:
+    transform 0.38s cubic-bezier(0.625, 0.05, 0, 1),
+    height 0.38s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.kosmik-index-job {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  color: rgba(255, 255, 255, 0.38);
+  transition:
+    color 0.25s ease,
+    transform 0.35s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.kosmik-index-more {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 1.025rem;
+  font-weight: 500;
+  line-height: 1.9;
+  color: rgba(255, 255, 255, 0.62);
+  transition:
+    color 0.25s ease,
+    transform 0.35s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.kosmik-index-job:hover,
+.kosmik-index-more:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.kosmik-index-job[aria-selected="true"],
+.kosmik-index-more[aria-selected="true"] {
+  color: #ffffff;
+  transform: translateX(0.25rem);
+}
+
+@keyframes kosmik-index-come {
+  0% {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kosmik-index-list-item {
+  animation: kosmik-index-come 0.32s cubic-bezier(0.625, 0.05, 0, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kosmik-overlay,
+  .kosmik-navbar,
+  .kosmik-nav-collapsed.kosmik-nav-closing,
+  .kosmik-nav-top,
+  .kosmik-toggle-bar,
+  .kosmik-logo-container,
+  .kosmik-logo-layer,
+  .kosmik-cta-btn,
+  .kosmik-cta-default span,
+  .kosmik-cta-hover span,
+  .kosmik-nav-bottom,
+  .kosmik-nav-expanded .kosmik-nav-bottom,
+  .kosmik-index-mark,
+  .kosmik-index-job,
+  .kosmik-index-more {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .kosmik-index-list-item {
+    animation: none;
+  }
+}
