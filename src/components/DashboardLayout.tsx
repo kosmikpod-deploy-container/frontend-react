@@ -17,7 +17,7 @@ import { formatIDR } from '../lib/api'
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, badge: null, end: true },
-  { to: '/dashboard/wallet', label: 'Wallet & Top-Up', icon: Wallet, badge: 'Tahap 3', end: false },
+  { to: '/dashboard/wallet', label: 'Wallet & Top-Up', icon: Wallet, badge: null, end: false },
   { to: '/dashboard/containers', label: 'VPS & Containers', icon: Server, badge: 'Tahap 5', end: false },
   { to: '/dashboard/ai', label: 'AI Gateway', icon: Bot, badge: 'Tahap 4', end: false },
 ]

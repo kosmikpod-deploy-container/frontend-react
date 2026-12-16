@@ -7,6 +7,7 @@ import { AuthPage } from './pages/AuthPage'
 import { ComingSoonModulePage } from './pages/ComingSoonModulePage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LandingPage } from './pages/LandingPage'
+import { WalletPage } from './pages/WalletPage'
 
 function AuthLoadingScreen() {
   return (
@@ -66,7 +67,7 @@ export default function App() {
             }
           >
             <Route index element={<DashboardPage />} />
-            <Route path="wallet" element={<ComingSoonModulePage stage="wallet" />} />
+            <Route path="wallet" element={<WalletPage />} />
             <Route path="containers" element={<ComingSoonModulePage stage="containers" />} />
             <Route path="ai" element={<ComingSoonModulePage stage="ai" />} />
           </Route>

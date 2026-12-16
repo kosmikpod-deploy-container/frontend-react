@@ -13,6 +13,7 @@ Modern corporate web interface for the **KosmikPod** cloud VPS, container runtim
 - **Galaxy Auth Experience (`/login`, `/register`):** Deep night-sky aurora layered with an HTML5 `<canvas>` multi-depth starfield (`GalaxyBackground.tsx`), respecting `prefers-reduced-motion` and including an accessible pause/play control.
 - **Accessible Form Architecture:** Follows modern autofill semantics (`username`, `current-password`, `new-password`, `name`), separate login/register form identities, password visibility toggles, and deferred `:user-invalid` validation.
 - **Corporate Control Plane Dashboard (`/dashboard`):** Responsive sidebar + topbar shell, real-time IDR balance indicator, 4 KPI cards, and live backend infrastructure probes (`/health`).
+- **Wallet & QRIS Top-Up (`/dashboard/wallet`):** Quick-select IDR top-up form, accessible native `<dialog>` QRIS modal with 3s status polling and local sandbox simulator, plus responsive ledger history table.
 
 ---
 

@@ -1,19 +1,12 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Bot, Server, Wallet } from 'lucide-react'
+import { ArrowLeft, Bot, Server } from 'lucide-react'
 
 interface ComingSoonModulePageProps {
-  stage: 'wallet' | 'ai' | 'containers'
+  stage: 'ai' | 'containers'
 }
 
 const MODULE_META = {
-  wallet: {
-    title: 'Wallet & Top-Up QRIS Sandbox',
-    stageLabel: 'Tahap 3',
-    icon: Wallet,
-    description:
-      'Halaman ini akan menampilkan top-up saldo QRIS melalui Sumopod Managed Payment Sandbox, verifikasi webhook otomatis, dan tabel riwayat mutasi saldo.',
-  },
   ai: {
     title: 'AI Gateway & Chat Playground',
     stageLabel: 'Tahap 4',

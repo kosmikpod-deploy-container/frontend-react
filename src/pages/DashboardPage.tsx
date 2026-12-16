@@ -69,7 +69,7 @@ export function DashboardPage() {
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Sesi Terautentikasi · Tahap 2 Aktif</span>
+            <span>Sesi Terautentikasi · Tahap 3 Aktif</span>
           </div>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
             Selamat datang, {user?.name ?? 'Developer'}
@@ -237,12 +237,13 @@ export function DashboardPage() {
             <li>
               <Link
                 to="/dashboard/wallet"
-                className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 transition-colors hover:border-teal-300 hover:bg-teal-50/40"
+                className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 transition-colors hover:border-emerald-300"
               >
-                <span className="font-medium text-slate-800">
+                <span className="flex items-center gap-2.5 font-medium text-emerald-950">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
                   Tahap 3: Top-Up Saldo QRIS (Sumopod Sandbox + Webhook)
                 </span>
-                <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                <span className="text-xs font-semibold text-emerald-700">Selesai</span>
               </Link>
             </li>
 

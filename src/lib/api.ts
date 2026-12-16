@@ -20,6 +20,37 @@ export interface HealthResponse {
   }
 }
 
+export interface WalletTransaction {
+  id: string
+  user_id: string
+  type: 'credit' | 'debit'
+  source: 'topup' | 'container' | 'ai' | 'refund'
+  amount_idr: number
+  balance_after: number
+  reference_id?: string
+  description?: string
+  created_at: string
+}
+
+export interface TopupOrder {
+  id: string
+  order_id: string
+  amount_idr: number
+  status: 'pending' | 'paid' | 'failed' | 'expired'
+  payment_link_url?: string
+  payment_code?: string
+  paid_at?: string
+  created_at: string
+  sandbox_mode: 'sumopod_sandbox' | 'local_mock'
+}
+
+export interface WalletSummary {
+  balance_idr: number
+  sandbox_mode: 'sumopod_sandbox' | 'local_mock'
+  transactions: WalletTransaction[]
+  orders: TopupOrder[]
+}
+
 export class ApiError extends Error {
   status: number
 
@@ -59,6 +90,13 @@ export function formatIDR(amount: number): string {
     currency: 'IDR',
     maximumFractionDigits: 0,
   }).format(amount)
+}
+
+export function formatDateTimeID(iso: string): string {
+  return new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(iso))
 }
 
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -124,5 +162,25 @@ export const authApi = {
   },
   health() {
     return apiRequest<HealthResponse>('/health')
+  },
+}
+
+export const walletApi = {
+  summary() {
+    return apiRequest<WalletSummary>('/api/wallet')
+  },
+  createTopup(amount: number) {
+    return apiRequest<{ order: TopupOrder }>('/api/topups', {
+      method: 'POST',
+      body: JSON.stringify({ amount }),
+    })
+  },
+  getOrder(orderId: string) {
+    return apiRequest<{ order: TopupOrder }>(`/api/topups/${encodeURIComponent(orderId)}`)
+  },
+  simulatePaid(orderId: string) {
+    return apiRequest<{ order: TopupOrder }>(`/api/topups/${encodeURIComponent(orderId)}/simulate-paid`, {
+      method: 'POST',
+    })
   },
 }
