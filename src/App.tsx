@@ -7,7 +7,7 @@ import { DashboardLayout } from './components/DashboardLayout'
 import { AuthPage } from './pages/AuthPage'
 import { AdminPage } from './pages/AdminPage'
 import { AIPage } from './pages/AIPage'
-import { ComingSoonModulePage } from './pages/ComingSoonModulePage'
+import { ContainersPage } from './pages/ContainersPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LandingPage } from './pages/LandingPage'
 import { WalletPage } from './pages/WalletPage'
@@ -80,7 +80,7 @@ export default function App() {
           >
             <Route index element={<DashboardPage />} />
             <Route path="wallet" element={<WalletPage />} />
-            <Route path="containers" element={<ComingSoonModulePage stage="containers" />} />
+            <Route path="containers" element={<ContainersPage />} />
             <Route path="ai" element={<AIPage />} />
             <Route
               path="admin"

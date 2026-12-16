@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Activity,
-  ArrowUpRight,
   Bot,
   CheckCircle2,
   Cpu,
@@ -13,8 +12,8 @@ import {
   Wallet,
 } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
-import { aiApi, authApi, formatIDR } from '../lib/api'
-import type { AIOverview, HealthResponse } from '../lib/api'
+import { aiApi, authApi, containersApi, formatIDR } from '../lib/api'
+import type { AIOverview, ContainersOverview, HealthResponse } from '../lib/api'
 
 function badgeTone(state: string): string {
   if (state === 'up' || state === 'ok') {
@@ -30,6 +29,7 @@ export function DashboardPage() {
   const { user, refreshUser } = useAuth()
   const [health, setHealth] = useState<HealthResponse | null>(null)
   const [aiOverview, setAiOverview] = useState<AIOverview | null>(null)
+  const [containersOverview, setContainersOverview] = useState<ContainersOverview | null>(null)
   const [refreshing, setRefreshing] = useState(false)
 
   useEffect(() => {
@@ -38,12 +38,15 @@ export function DashboardPage() {
 
   useEffect(() => {
     let active = true
-    Promise.allSettled([authApi.health(), aiApi.overview()]).then(([healthRes, aiRes]) => {
-      if (!active) return
-      if (healthRes.status === 'fulfilled') setHealth(healthRes.value)
-      else setHealth(null)
-      if (aiRes.status === 'fulfilled') setAiOverview(aiRes.value)
-    })
+    Promise.allSettled([authApi.health(), aiApi.overview(), containersApi.overview()]).then(
+      ([healthRes, aiRes, containersRes]) => {
+        if (!active) return
+        if (healthRes.status === 'fulfilled') setHealth(healthRes.value)
+        else setHealth(null)
+        if (aiRes.status === 'fulfilled') setAiOverview(aiRes.value)
+        if (containersRes.status === 'fulfilled') setContainersOverview(containersRes.value)
+      },
+    )
     return () => {
       active = false
     }
@@ -52,9 +55,15 @@ export function DashboardPage() {
   const handleRefresh = useCallback(async () => {
     setRefreshing(true)
     try {
-      const [h, a] = await Promise.all([authApi.health(), aiApi.overview(), refreshUser()])
+      const [h, a, c] = await Promise.all([
+        authApi.health(),
+        aiApi.overview(),
+        containersApi.overview(),
+        refreshUser(),
+      ])
       setHealth(h)
       setAiOverview(a)
+      setContainersOverview(c)
     } catch {
       setHealth(null)
     } finally {
@@ -70,7 +79,7 @@ export function DashboardPage() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-200">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Sesi Terautentikasi · Tahap 4 Aktif</span>
+              <span>Sesi Terautentikasi · Tahap 1–5 Aktif</span>
             </div>
             <span
               className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase ${
@@ -132,12 +141,16 @@ export function DashboardPage() {
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               VPS &amp; Containers
             </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300">
               <Server className="h-4 w-4" aria-hidden="true" />
             </div>
           </div>
-          <div className="mt-3 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">0 Aktif</div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Diaktifkan pada Tahap 5 (Docker SDK)</p>
+          <div className="mt-3 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+            {containersOverview?.stats.running ?? 0} Aktif
+          </div>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            dari {containersOverview?.stats.total ?? 0} container Docker
+          </p>
         </article>
 
         <article className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs dark:border-teal-950/80 dark:bg-[#0c1a19]">
@@ -278,12 +291,13 @@ export function DashboardPage() {
             <li>
               <Link
                 to="/dashboard/containers"
-                className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 transition-colors hover:border-teal-300 hover:bg-teal-50/40 dark:border-slate-800 dark:hover:border-teal-500/50 dark:hover:bg-teal-950/40"
+                className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 transition-colors hover:border-emerald-300 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:hover:border-emerald-400/50"
               >
-                <span className="font-medium text-slate-800 dark:text-slate-200">
+                <span className="flex items-center gap-2.5 font-medium text-emerald-950 dark:text-emerald-100">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   Tahap 5: Deploy Container (Docker SDK + Port + Logs)
                 </span>
-                <ArrowUpRight className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Selesai</span>
               </Link>
             </li>
           </ul>

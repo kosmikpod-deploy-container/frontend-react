@@ -150,6 +150,45 @@ export interface AIChatResponse {
   }
 }
 
+export interface ContainerTemplate {
+  id: string
+  name: string
+  category: string
+  image: string
+  container_port: string
+  protocol: 'http' | 'tcp' | string
+  memory_mb: number
+  cpu_cores: number
+  pids_limit: number
+  cost_idr: number
+  description: string
+}
+
+export interface ContainerInstance {
+  id: string
+  name: string
+  template_id: string
+  image: string
+  docker_container_id?: string
+  host_port: number
+  public_url?: string
+  status: 'creating' | 'running' | 'exited' | 'failed' | 'removed' | string
+  cost_idr: number
+  created_at: string
+}
+
+export interface ContainersOverview {
+  balance_idr: number
+  docker_available: boolean
+  templates: ContainerTemplate[]
+  containers: ContainerInstance[]
+  stats: {
+    total: number
+    running: number
+    total_spent_idr: number
+  }
+}
+
 export class ApiError extends Error {
   status: number
 
@@ -315,6 +354,38 @@ export const aiApi = {
     return apiRequest<AIChatResponse>('/api/ai/chat', {
       method: 'POST',
       body: JSON.stringify(payload),
+    })
+  },
+}
+
+export const containersApi = {
+  overview() {
+    return apiRequest<ContainersOverview>('/api/containers/overview')
+  },
+  deploy(template_id: string, name: string) {
+    return apiRequest<{ container: ContainerInstance }>('/api/containers', {
+      method: 'POST',
+      body: JSON.stringify({ template_id, name }),
+    })
+  },
+  start(id: string) {
+    return apiRequest<{ container: ContainerInstance }>(`/api/containers/${encodeURIComponent(id)}/start`, {
+      method: 'POST',
+    })
+  },
+  stop(id: string) {
+    return apiRequest<{ container: ContainerInstance }>(`/api/containers/${encodeURIComponent(id)}/stop`, {
+      method: 'POST',
+    })
+  },
+  logs(id: string, tail = 120) {
+    return apiRequest<{ id: string; status: string; logs: string }>(
+      `/api/containers/${encodeURIComponent(id)}/logs?tail=${tail}`,
+    )
+  },
+  remove(id: string) {
+    return apiRequest<{ message: string }>(`/api/containers/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
     })
   },
 }
