@@ -6,6 +6,7 @@ import { useAuth } from './context/useAuth'
 import { DashboardLayout } from './components/DashboardLayout'
 import { AuthPage } from './pages/AuthPage'
 import { AdminPage } from './pages/AdminPage'
+import { AIPage } from './pages/AIPage'
 import { ComingSoonModulePage } from './pages/ComingSoonModulePage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LandingPage } from './pages/LandingPage'
@@ -80,7 +81,7 @@ export default function App() {
             <Route index element={<DashboardPage />} />
             <Route path="wallet" element={<WalletPage />} />
             <Route path="containers" element={<ComingSoonModulePage stage="containers" />} />
-            <Route path="ai" element={<ComingSoonModulePage stage="ai" />} />
+            <Route path="ai" element={<AIPage />} />
             <Route
               path="admin"
               element={

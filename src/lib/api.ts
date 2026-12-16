@@ -71,6 +71,85 @@ export interface WalletSummary {
   orders: TopupOrder[]
 }
 
+export interface AIModelInfo {
+  id: string
+  name: string
+  provider: 'groq' | 'gemini' | 'openrouter' | string
+  upstream_model: string
+  description: string
+  context_window: number
+  price_per_1k_idr: number
+  min_charge_idr: number
+  provider_key_set: boolean
+  execution_mode: 'live_upstream' | 'local_mock' | 'unavailable'
+}
+
+export interface AIAPIKey {
+  id: string
+  name: string
+  key_prefix: string
+  is_active: boolean
+  created_at: string
+}
+
+export interface CreatedAIAPIKey extends AIAPIKey {
+  plaintext_key: string
+}
+
+export interface AIUsageLog {
+  id: string
+  api_key_id?: string
+  api_key_name?: string
+  model: string
+  upstream_provider: string
+  prompt_tokens: number
+  completion_tokens: number
+  total_tokens: number
+  cost_idr: number
+  created_at: string
+}
+
+export interface AIOverview {
+  balance_idr: number
+  models: AIModelInfo[]
+  keys: AIAPIKey[]
+  usage_logs: AIUsageLog[]
+  stats: {
+    total_requests: number
+    total_tokens: number
+    total_spent_idr: number
+    active_keys: number
+  }
+}
+
+export interface ChatMessageItem {
+  role: 'system' | 'user' | 'assistant'
+  content: string
+}
+
+export interface AIChatResponse {
+  id: string
+  object: string
+  created: number
+  model: string
+  choices: {
+    index: number
+    message: ChatMessageItem
+    finish_reason: string
+  }[]
+  usage: {
+    prompt_tokens: number
+    completion_tokens: number
+    total_tokens: number
+  }
+  kosmikpod?: {
+    upstream_provider: string
+    execution_mode: string
+    cost_idr: number
+    balance_after_idr: number
+  }
+}
+
 export class ApiError extends Error {
   status: number
 
@@ -208,5 +287,34 @@ export const walletApi = {
 export const adminApi = {
   overview() {
     return apiRequest<AdminOverview>('/api/admin/overview')
+  },
+}
+
+export const aiApi = {
+  overview() {
+    return apiRequest<AIOverview>('/api/ai/overview')
+  },
+  createKey(name: string) {
+    return apiRequest<{ key: CreatedAIAPIKey }>('/api/ai/keys', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    })
+  },
+  revokeKey(keyId: string) {
+    return apiRequest<{ message: string }>(`/api/ai/keys/${encodeURIComponent(keyId)}`, {
+      method: 'DELETE',
+    })
+  },
+  playgroundChat(payload: {
+    model: string
+    messages: ChatMessageItem[]
+    api_key_id?: string
+    temperature?: number
+    max_tokens?: number
+  }) {
+    return apiRequest<AIChatResponse>('/api/ai/chat', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
   },
 }
