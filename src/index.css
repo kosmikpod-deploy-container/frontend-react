@@ -1,8 +1,68 @@
 @import "tailwindcss";
 
+@custom-variant dark {
+  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  --kosmik-brand-accent: #0f766e;
+  --kosmik-surface-card: #ffffff;
+  --kosmik-border-subtle: #e2e8f0;
+  --kosmik-text-muted: #64748b;
+  --kosmik-scrollbar-track: #f1f5f9;
+  --kosmik-scrollbar-thumb: #94a3b8;
+  --kosmik-canvas: #f4f6f8;
+  --kosmik-canvas-text: #0f172a;
+
+  @media (prefers-color-scheme: dark) {
+    --kosmik-brand-accent: #2dd4bf;
+    --kosmik-surface-card: #0c1a19;
+    --kosmik-border-subtle: #1e293b;
+    --kosmik-text-muted: #94a3b8;
+    --kosmik-scrollbar-track: #0b1615;
+    --kosmik-scrollbar-thumb: #334155;
+    --kosmik-canvas: #071110;
+    --kosmik-canvas-text: #f1f5f9;
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --kosmik-brand-accent: light-dark(#0f766e, #2dd4bf);
+    --kosmik-surface-card: light-dark(#ffffff, #0c1a19);
+    --kosmik-border-subtle: light-dark(#e2e8f0, #1e293b);
+    --kosmik-text-muted: light-dark(#64748b, #94a3b8);
+    --kosmik-scrollbar-track: light-dark(#f1f5f9, #0b1615);
+    --kosmik-scrollbar-thumb: light-dark(#94a3b8, #334155);
+    --kosmik-canvas: light-dark(#f4f6f8, #071110);
+    --kosmik-canvas-text: light-dark(#0f172a, #f1f5f9);
+  }
+
+  color-scheme: light dark;
+  accent-color: var(--kosmik-brand-accent);
+  scrollbar-color: var(--kosmik-scrollbar-thumb) var(--kosmik-scrollbar-track);
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--kosmik-canvas);
+    color: var(--kosmik-canvas-text);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -108,10 +168,10 @@ dialog.kosmik-dialog::backdrop {
 
   .kosmik-ledger-table tbody tr {
     margin-block-end: 0.75rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--kosmik-border-subtle);
     border-radius: 0.75rem;
     padding: 0.75rem;
-    background: #ffffff;
+    background: var(--kosmik-surface-card);
   }
 
   .kosmik-ledger-table tbody th,
@@ -127,7 +187,7 @@ dialog.kosmik-dialog::backdrop {
   .kosmik-ledger-table tbody td::before {
     content: attr(data-label);
     font-weight: 600;
-    color: #64748b;
+    color: var(--kosmik-text-muted);
     text-align: left;
   }
 }

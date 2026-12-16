@@ -2,8 +2,28 @@ export interface User {
   id: string
   name: string
   email: string
+  role: 'admin' | 'user'
   balance_idr: number
   created_at: string
+}
+
+export interface AdminOverview {
+  stats: {
+    total_users: number
+    admin_count: number
+    total_balance_idr: number
+    total_orders: number
+    paid_orders: number
+  }
+  users: User[]
+  recent_orders: {
+    order_id: string
+    user_name: string
+    user_email: string
+    amount_idr: number
+    status: string
+    created_at: string
+  }[]
 }
 
 export interface AuthResult {
@@ -182,5 +202,11 @@ export const walletApi = {
     return apiRequest<{ order: TopupOrder }>(`/api/topups/${encodeURIComponent(orderId)}/simulate-paid`, {
       method: 'POST',
     })
+  },
+}
+
+export const adminApi = {
+  overview() {
+    return apiRequest<AdminOverview>('/api/admin/overview')
   },
 }

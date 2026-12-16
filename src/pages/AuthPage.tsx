@@ -268,6 +268,44 @@ export function AuthPage({ mode }: AuthPageProps) {
               </>
             )}
           </div>
+
+          {!isRegister && (
+            <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.04] p-3.5 text-left">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-300">
+                Akun Demo Siap Pakai
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('admin@kosmikpod.dev')
+                    setPassword('AdminKosmik123!')
+                    setServerError(null)
+                    setTouched({})
+                  }}
+                  className="min-h-9 rounded-lg border border-teal-400/30 bg-teal-400/10 px-2.5 py-1.5 text-xs font-semibold text-teal-200 transition-colors hover:bg-teal-400/20"
+                >
+                  Isi Login Admin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('user@kosmikpod.dev')
+                    setPassword('UserKosmik123!')
+                    setServerError(null)
+                    setTouched({})
+                  }}
+                  className="min-h-9 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/15"
+                >
+                  Isi Login User
+                </button>
+              </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+                Admin: <span className="font-mono text-slate-300">admin@kosmikpod.dev</span> · User:{' '}
+                <span className="font-mono text-slate-300">user@kosmikpod.dev</span>
+              </p>
+            </div>
+          )}
         </section>
       </main>
 

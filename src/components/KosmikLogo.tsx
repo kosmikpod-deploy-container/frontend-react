@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 interface KosmikLogoProps {
-  variant?: 'light' | 'dark'
+  variant?: 'light' | 'dark' | 'auto'
   size?: 'sm' | 'md' | 'lg'
   showWordmark?: boolean
 }
@@ -21,8 +21,18 @@ export function KosmikLogo({
   const accentId = useId()
   const spec = SIZE_MAP[size]
 
-  const wordmarkColor = variant === 'light' ? 'text-white' : 'text-slate-900'
-  const subToneColor = variant === 'light' ? 'text-teal-300' : 'text-teal-700'
+  const wordmarkColor =
+    variant === 'light'
+      ? 'text-white'
+      : variant === 'dark'
+        ? 'text-slate-900'
+        : 'text-slate-900 dark:text-white'
+  const subToneColor =
+    variant === 'light'
+      ? 'text-teal-300'
+      : variant === 'dark'
+        ? 'text-teal-700'
+        : 'text-teal-700 dark:text-teal-300'
 
   return (
     <span className={`inline-flex items-center ${spec.gap} select-none`}>
