@@ -160,6 +160,78 @@ export function AdminPage() {
           </table>
         </div>
       </section>
+
+      <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs dark:border-teal-950/80 dark:bg-[#0c1a19]">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          Order Top-Up Terbaru (Lintas Pengguna)
+        </h2>
+        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          20 transaksi top-up QRIS terakhir dari seluruh akun di KosmikPod.
+        </p>
+
+        {!data.recent_orders.length ? (
+          <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+            Belum ada transaksi top-up tercatat.
+          </div>
+        ) : (
+          <div
+            tabIndex={0}
+            role="region"
+            aria-labelledby="admin-orders-caption"
+            className="kosmik-table-wrapper mt-4 rounded-xl border border-slate-200 dark:border-slate-800"
+          >
+            <table className="kosmik-ledger-table text-left text-sm">
+              <caption id="admin-orders-caption" className="visually-hidden">
+                Daftar 20 order top-up QRIS terbaru lintas pengguna di KosmikPod
+              </caption>
+              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:bg-[#0f211f] dark:text-slate-400">
+                <tr>
+                  <th scope="col" className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">Order ID</th>
+                  <th scope="col" className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">Pengguna</th>
+                  <th scope="col" className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">Nominal</th>
+                  <th scope="col" className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">Status</th>
+                  <th scope="col" className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">Waktu</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                {data.recent_orders.map((ord) => {
+                  const statusCls =
+                    ord.status === 'paid'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300'
+                      : ord.status === 'pending'
+                        ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-950/50 dark:text-amber-300'
+                        : ord.status === 'failed'
+                          ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/60 dark:text-rose-300'
+                          : 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+
+                  return (
+                    <tr key={ord.order_id} className="hover:bg-slate-50/70 dark:hover:bg-teal-950/30">
+                      <th scope="row" className="px-4 py-3 font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        {ord.order_id}
+                      </th>
+                      <td data-label="Pengguna" className="px-4 py-3 text-xs text-slate-700 dark:text-slate-200">
+                        <div className="font-medium">{ord.user_name}</div>
+                        <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{ord.user_email}</div>
+                      </td>
+                      <td data-label="Nominal" className="px-4 py-3 font-semibold tabular-nums text-slate-900 dark:text-white">
+                        {formatIDR(ord.amount_idr)}
+                      </td>
+                      <td data-label="Status" className="px-4 py-3">
+                        <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase ${statusCls}`}>
+                          {ord.status}
+                        </span>
+                      </td>
+                      <td data-label="Waktu" className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                        {formatDateTimeID(ord.created_at)}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

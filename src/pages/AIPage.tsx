@@ -22,6 +22,8 @@ import type { AIModelInfo, AIOverview, ChatMessageItem } from '../lib/api'
 
 interface PlaygroundTurn extends ChatMessageItem {
   id: string
+  status?: 'sent' | 'failed'
+  errorText?: string
   meta?: {
     model: string
     provider: string
@@ -198,27 +200,19 @@ export function AIPage() {
     }
   }
 
-  const sendPrompt = async (rawPrompt: string) => {
-    const clean = rawPrompt.trim()
-    if (!clean || sendingChat) return
-
+  const executeTurn = async (userTurn: PlaygroundTurn, baseHistory: PlaygroundTurn[]) => {
     setErrorMsg(null)
     setSendingChat(true)
 
-    const userTurn: PlaygroundTurn = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: clean,
-    }
-    const nextTurns = [...turns, userTurn]
-    setTurns(nextTurns)
-    setPromptInput('')
-
     try {
-      const historyPayload: ChatMessageItem[] = nextTurns.slice(-12).map((t) => ({
-        role: t.role,
-        content: t.content,
-      }))
+      const historyPayload: ChatMessageItem[] = [...baseHistory, userTurn]
+        .filter((t) => t.status !== 'failed')
+        .slice(-12)
+        .map((t) => ({
+          role: t.role,
+          content: t.content,
+        }))
+
       const res = await aiApi.playgroundChat({
         model: selectedModel,
         messages: historyPayload,
@@ -230,6 +224,7 @@ export function AIPage() {
         id: res.id || `assistant-${Date.now()}`,
         role: 'assistant',
         content: replyContent,
+        status: 'sent',
         meta: {
           model: res.model,
           provider: res.kosmikpod?.upstream_provider ?? 'kosmikpod',
@@ -240,13 +235,46 @@ export function AIPage() {
           costIDR: res.kosmikpod?.cost_idr ?? 0,
         },
       }
-      setTurns((prev) => [...prev, assistantTurn])
+      setTurns((prev) => [
+        ...prev.map((t) => (t.id === userTurn.id ? { ...t, status: 'sent' as const, errorText: undefined } : t)),
+        assistantTurn,
+      ])
       await Promise.all([loadOverview(), refreshUser()])
     } catch (err) {
-      setErrorMsg(err instanceof ApiError ? err.message : 'Gagal menghubungi AI Gateway.')
+      const message = err instanceof ApiError ? err.message : 'Gagal menghubungi AI Gateway.'
+      setErrorMsg(message)
+      setTurns((prev) =>
+        prev.map((t) => (t.id === userTurn.id ? { ...t, status: 'failed' as const, errorText: message } : t)),
+      )
     } finally {
       setSendingChat(false)
     }
+  }
+
+  const sendPrompt = async (rawPrompt: string) => {
+    const clean = rawPrompt.trim()
+    if (!clean || sendingChat) return
+
+    const userTurn: PlaygroundTurn = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: clean,
+      status: 'sent',
+    }
+    const baseHistory = turns.filter((t) => t.status !== 'failed')
+    setTurns((prev) => [...prev, userTurn])
+    setPromptInput('')
+    await executeTurn(userTurn, baseHistory)
+  }
+
+  const retryTurn = async (turnId: string) => {
+    if (sendingChat) return
+    const idx = turns.findIndex((t) => t.id === turnId)
+    if (idx === -1) return
+    const target = { ...turns[idx], status: 'sent' as const, errorText: undefined }
+    const baseHistory = turns.slice(0, idx).filter((t) => t.status !== 'failed')
+    setTurns((prev) => prev.map((t) => (t.id === turnId ? target : t)))
+    await executeTurn(target, baseHistory)
   }
 
   const handleChatSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -529,17 +557,37 @@ export function AIPage() {
             ) : (
               turns.map((t) => {
                 const isUser = t.role === 'user'
+                const isFailed = t.status === 'failed'
                 return (
                   <div key={t.id} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
                     <div
                       className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                         isUser
-                          ? 'bg-[#0f4c45] text-white dark:bg-teal-500 dark:text-slate-950'
+                          ? isFailed
+                            ? 'border border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/60 dark:text-rose-100'
+                            : 'bg-[#0f4c45] text-white dark:bg-teal-500 dark:text-slate-950'
                           : 'border border-slate-200 bg-white text-slate-800 shadow-2xs dark:border-slate-800 dark:bg-[#0c1a19] dark:text-slate-100'
                       }`}
                     >
                       {t.content}
                     </div>
+                    {isUser && isFailed && (
+                      <div className="mt-1 flex flex-wrap items-center justify-end gap-2 px-1 text-[11px] text-rose-700 dark:text-rose-300">
+                        <span className="inline-flex items-center gap-1">
+                          <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <span>{t.errorText || 'Gagal mengirim pesan'}</span>
+                        </span>
+                        <button
+                          type="button"
+                          disabled={sendingChat}
+                          onClick={() => void retryTurn(t.id)}
+                          className="inline-flex items-center gap-1 rounded-md border border-rose-300 bg-white px-2 py-0.5 font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-500/40 dark:bg-[#071110] dark:text-rose-200 dark:hover:bg-rose-950/60"
+                        >
+                          <RefreshCw className="h-2.5 w-2.5" aria-hidden="true" />
+                          <span>Coba Lagi</span>
+                        </button>
+                      </div>
+                    )}
                     {!isUser && t.meta && (
                       <div className="mt-1 flex flex-wrap items-center gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
                         <span className="font-mono font-semibold">{t.meta.model}</span>

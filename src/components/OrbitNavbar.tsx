@@ -195,6 +195,7 @@ export function OrbitNavbar() {
 
   const menuPanelId = useId()
   const navRef = useRef<HTMLElement | null>(null)
+  const menuToggleRef = useRef<HTMLButtonElement | null>(null)
   const railRef = useRef<HTMLDivElement | null>(null)
   const markRef = useRef<HTMLSpanElement | null>(null)
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
@@ -250,6 +251,7 @@ export function OrbitNavbar() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         closeMenu()
+        menuToggleRef.current?.focus()
       }
     }
     const onPointerDown = (e: MouseEvent) => {
@@ -318,6 +320,7 @@ export function OrbitNavbar() {
             {/* Left: Orbit-style [= MENU] toggle */}
             <div className="flex items-center">
               <button
+                ref={menuToggleRef}
                 type="button"
                 aria-expanded={menuOpen}
                 aria-controls={menuPanelId}
