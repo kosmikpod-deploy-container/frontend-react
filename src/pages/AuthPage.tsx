@@ -7,6 +7,9 @@ import { useAuth } from '../context/useAuth'
 import { ApiError } from '../lib/api'
 
 const CURRENT_YEAR = new Date().getFullYear()
+const SHOW_DEMO_ACCOUNTS =
+  import.meta.env.VITE_SHOW_DEMO_ACCOUNTS === 'true' ||
+  (import.meta.env.DEV && import.meta.env.VITE_SHOW_DEMO_ACCOUNTS !== 'false')
 
 interface AuthPageProps {
   mode: 'login' | 'register'
@@ -269,7 +272,7 @@ export function AuthPage({ mode }: AuthPageProps) {
             )}
           </div>
 
-          {!isRegister && (
+          {!isRegister && SHOW_DEMO_ACCOUNTS && (
             <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.04] p-3.5 text-left">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-300">
                 Akun Demo Siap Pakai
