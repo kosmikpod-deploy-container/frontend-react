@@ -59,6 +59,7 @@ export interface TopupOrder {
   status: 'pending' | 'paid' | 'failed' | 'expired'
   payment_link_url?: string
   payment_code?: string
+  payment_code_type?: string
   paid_at?: string
   created_at: string
   sandbox_mode: 'sumopod_sandbox' | 'local_mock'
@@ -67,6 +68,7 @@ export interface TopupOrder {
 export interface WalletSummary {
   balance_idr: number
   sandbox_mode: 'sumopod_sandbox' | 'local_mock'
+  webhook_configured: boolean
   transactions: WalletTransaction[]
   orders: TopupOrder[]
 }

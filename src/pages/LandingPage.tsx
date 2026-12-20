@@ -20,47 +20,43 @@ import { KosmikLogo } from '../components/KosmikLogo'
 import { useAuth } from '../context/useAuth'
 
 const HERO_TARGETS = [
-  { label: 'Cloud VPS', color: '#6ee7b7' },
+  { label: 'Cloud Container', color: '#6ee7b7' },
   { label: 'Node n8n', color: '#5eead4' },
-  { label: 'WhatsApp API', color: '#99f6e4' },
+  { label: 'Nginx & Redis', color: '#99f6e4' },
   { label: 'AI Gateway', color: '#a7f3d0' },
 ]
 
-const VPS_PLANS = [
+const CONTAINER_BLUEPRINTS = [
   {
-    name: 'Starter Pod',
-    price: 'Rp 25.000',
-    period: '/bulan',
-    tagline: 'Ideal untuk web app ringan, landing page, atau webhook receiver.',
-    specs: ['1 vCPU Dedicated Thread', '512 MB RAM DDR5', '10 GB NVMe SSD', 'Deploy 1-Click Docker / Nginx'],
+    name: 'Kosmik Echo (Whoami)',
+    price: 'Rp 5.000',
+    period: '/deploy',
+    tagline: 'HTTP echo microservice ultra-ringan untuk uji routing, header, dan port mapping.',
+    specs: ['0.25 vCPU Limit', '128 MB RAM Cap', '64 PIDs Limit', 'Port 80/tcp → Localhost'],
     featured: false,
   },
   {
-    name: 'Growth VPS Container',
-    price: 'Rp 75.000',
-    period: '/bulan',
-    tagline: 'Pilihan favorit developer & UMKM untuk otomasi n8n dan backend produksi.',
-    specs: [
-      '2 vCPU High-Clock',
-      '2 GB RAM DDR5',
-      '30 GB NVMe SSD',
-      'Siap n8n, WAHA & Backend Go/Node',
-      'Gratis Reverse Proxy HTTPS & Monitoring Logs',
-    ],
+    name: 'Nginx Web Server',
+    price: 'Rp 10.000',
+    period: '/deploy',
+    tagline: 'Web server produksi berbasis Alpine Linux untuk static site & reverse proxy.',
+    specs: ['0.5 vCPU Limit', '256 MB RAM Cap', '128 PIDs Limit', 'Live Logs + Start/Stop'],
     featured: true,
   },
   {
-    name: 'Scale Cluster',
-    price: 'Rp 195.000',
-    period: '/bulan',
-    tagline: 'Performa tinggi untuk microservice, database cache, dan beban AI intensif.',
-    specs: [
-      '4 vCPU High-Clock',
-      '8 GB RAM DDR5',
-      '80 GB NVMe SSD',
-      'Multi-Container + Priority AI Routing',
-      'Isolasi CPU/RAM & SLA Uptime 99.9%',
-    ],
+    name: 'Redis 7 Cache',
+    price: 'Rp 15.000',
+    period: '/deploy',
+    tagline: 'Server Redis in-memory terisolasi untuk cache aplikasi & message broker.',
+    specs: ['0.5 vCPU Limit', '256 MB RAM Cap', '128 PIDs Limit', 'Port TCP 6379 Terisolasi'],
+    featured: false,
+  },
+  {
+    name: 'n8n Automation',
+    price: 'Rp 25.000',
+    period: '/deploy',
+    tagline: 'Platform otomasi workflow low-code siap integrasi AI Gateway & webhook.',
+    specs: ['1.0 vCPU Limit', '512 MB RAM Cap', '256 PIDs Limit', 'Port 5678/tcp Otomatis'],
     featured: false,
   },
 ]
@@ -122,7 +118,7 @@ export function LandingPage() {
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                Deploy VPS NVMe, container Docker instan (n8n, WhatsApp API, aplikasi web), hingga akses{' '}
+                Deploy VPS NVMe, container Docker instan (Whoami, Nginx, Redis, n8n), hingga akses{' '}
                 <strong className="font-semibold text-white">AI Gateway OpenAI-compatible</strong> dalam satu
                 dashboard korporat dengan pembayaran QRIS Rupiah.
               </p>
@@ -212,8 +208,8 @@ export function LandingPage() {
                       <Terminal className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-white">waha-whatsapp-gateway</div>
-                      <div className="text-xs text-slate-400">1 vCPU · 512 MB RAM · Port :20481</div>
+                      <div className="text-sm font-semibold text-white">nginx-web-server</div>
+                      <div className="text-xs text-slate-400">0.5 vCPU · 256 MB RAM · Port :32768</div>
                     </div>
                   </div>
                   <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 text-xs font-medium text-emerald-300">
@@ -319,16 +315,16 @@ export function LandingPage() {
                 Paket Deploy VPS &amp; Container
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                Harga jelas dalam Rupiah, mulai dari Rp 25.000
+                Harga jelas dalam Rupiah, mulai dari Rp 5.000
               </h2>
               <p className="mt-3 text-base text-slate-600">
-                Aktifkan instance sesuai kebutuhan Anda atau top-up saldo fleksibel untuk pemakaian container &amp; API
-                AI.
+                Aktifkan blueprint container siap pakai sesuai kebutuhan Anda dari saldo wallet QRIS dengan
+                auto-refund bila provisioning gagal.
               </p>
             </div>
 
-            <div className="mt-12 grid gap-6 lg:grid-cols-3">
-              {VPS_PLANS.map((plan) => (
+            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {CONTAINER_BLUEPRINTS.map((plan) => (
                 <article
                   key={plan.name}
                   className={`flex flex-col justify-between rounded-2xl border p-7 ${
@@ -422,7 +418,7 @@ export function LandingPage() {
   -H "Authorization: Bearer sk-kosmik-..." \\
   -H "Content-Type: application/json" \\
   -d '{
-    "model": "groq-llama-fast",
+    "model": "kosmik-fast",
     "messages": [
       {"role": "user", "content": "Halo KosmikPod!"}
     ]

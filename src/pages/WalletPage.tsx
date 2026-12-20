@@ -237,13 +237,29 @@ export function WalletPage() {
         </div>
       )}
 
-      {errorMsg && (
+      {errorMsg && !activeOrder && (
         <div
           role="alert"
           className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/60 dark:text-rose-200"
         >
           <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
           <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {sandboxMode === 'sumopod_sandbox' && summary && !summary.webhook_configured && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/50 dark:text-amber-200"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+          <span>
+            <strong>Webhook Sumopod belum aktif:</strong> tagihan sudah terhubung ke Sumopod Sandbox, tetapi{' '}
+            <code className="font-mono font-semibold">SUMOPOD_PAY_WEBHOOK_SECRET</code> atau{' '}
+            <code className="font-mono font-semibold">SUMOPOD_PAY_WEBHOOK_TOKEN</code> di{' '}
+            <code className="font-mono">backend-go/.env</code> belum diisi, sehingga saldo belum bisa terverifikasi
+            otomatis setelah pembayaran di halaman checkout.
+          </span>
         </div>
       )}
 
@@ -403,9 +419,14 @@ export function WalletPage() {
                     <div className="mt-2 text-lg font-bold tabular-nums text-slate-900 dark:text-white">
                       {formatIDR(ord.amount_idr)}
                     </div>
-                    <div className="mt-1 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{formatDateTimeID(ord.created_at)}</span>
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{formatDateTimeID(ord.created_at)}</span>
+                      </span>
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        {ord.sandbox_mode === 'sumopod_sandbox' ? 'Sumopod' : 'Lokal'}
+                      </span>
                     </div>
                   </div>
 
@@ -541,6 +562,16 @@ export function WalletPage() {
             </div>
 
             <div className="mt-5 text-center">
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-left text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/60 dark:text-rose-200"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+
               <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
                 {formatIDR(activeOrder.amount_idr)}
               </div>
@@ -554,28 +585,60 @@ export function WalletPage() {
                 </span>
               </div>
 
-              {activeOrder.payment_code && (
-                <div className="mt-5 inline-flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-                  <QRCodeSVG value={activeOrder.payment_code} size={196} />
-                  <button
-                    type="button"
-                    onClick={() => void copyText('qris', activeOrder.payment_code ?? '')}
-                    className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                  >
-                    {copiedKey === 'qris' ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                        <span>Kode QRIS Disalin</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Salin Kode QRIS</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
+              {activeOrder.payment_code &&
+                (activeOrder.payment_code_type === 'QR_TEXT' ||
+                (activeOrder.sandbox_mode === 'sumopod_sandbox' && !activeOrder.payment_code.startsWith('000201')) ? (
+                  <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left dark:border-slate-800 dark:bg-[#071110]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Kode Referensi Sumopod Sandbox (QR_TEXT)
+                    </div>
+                    <code className="mt-1.5 block break-all rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-[11px] text-slate-800 dark:border-slate-700 dark:bg-[#0c1a19] dark:text-teal-200">
+                      {activeOrder.payment_code}
+                    </code>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      Sandbox Sumopod mengembalikan referensi teks, bukan string QRIS EMVCo bank. Klik tombol{' '}
+                      <strong>Buka Checkout Sumopod Sandbox</strong> di bawah untuk menyelesaikan simulasi pembayaran.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void copyText('qris', activeOrder.payment_code ?? '')}
+                      className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#0f211f] dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      {copiedKey === 'qris' ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                          <span>Kode Referensi Disalin</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Salin Kode Referensi</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-5 inline-flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+                    <QRCodeSVG value={activeOrder.payment_code} size={196} />
+                    <button
+                      type="button"
+                      onClick={() => void copyText('qris', activeOrder.payment_code ?? '')}
+                      className="mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      {copiedKey === 'qris' ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                          <span>Kode QRIS Disalin</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Salin Kode QRIS</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ))}
 
               {activeOrder.status === 'pending' && (
                 <p className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">

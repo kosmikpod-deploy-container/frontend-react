@@ -23,11 +23,11 @@ const NAV_CATEGORIES: NavCategory[] = [
     previewBadge: 'Provisioning < 15 detik',
     previewCaption: 'Setiap paket diawali saldo fleksibel via QRIS, tanpa kartu kredit.',
     items: [
-      { title: 'Cloud VPS Dedicated', href: '/#pricing' },
+      { title: 'Blueprint Whoami Rp 5rb', href: '/#pricing' },
+      { title: 'Nginx Web Server Rp 10rb', href: '/#pricing' },
+      { title: 'Redis 7 Cache Rp 15rb', href: '/#pricing' },
+      { title: 'n8n Automation Rp 25rb', href: '/#pricing' },
       { title: 'Region Jakarta Tier-3', href: '/#features' },
-      { title: 'Paket Starter Rp 25rb', href: '/#pricing' },
-      { title: 'Growth 2 vCPU / 2 GB', href: '/#pricing' },
-      { title: 'Scale Cluster 8 GB', href: '/#pricing' },
       { title: 'Bandingkan Spesifikasi', href: '/#pricing' },
     ],
   },
@@ -36,11 +36,11 @@ const NAV_CATEGORIES: NavCategory[] = [
     label: 'Containers',
     tier: 'primary',
     previewTitle: 'One-Click Docker Runtime',
-    previewBadge: 'n8n · WAHA · Nginx',
+    previewBadge: 'Whoami · Nginx · Redis · n8n',
     previewCaption: 'Deploy container instan dengan batas CPU/RAM terisolasi dan live logs.',
     items: [
       { title: 'Node Otomasi n8n', href: '/#features' },
-      { title: 'WhatsApp API (WAHA)', href: '/#features' },
+      { title: 'Redis 7 Cache', href: '/#features' },
       { title: 'Web Service & Nginx', href: '/#features' },
       { title: 'Live Container Logs', href: '/#features' },
       { title: 'Start, Stop & Restart', href: '/#features' },
@@ -178,7 +178,7 @@ function CategoryPreviewTile({ category }: { category: NavCategory }) {
       </div>
 
       <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs text-teal-200/80">
-        <span>Mulai dari Rp 25.000/bln</span>
+        <span>Mulai dari Rp 5.000/deploy</span>
         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
       </div>
     </div>
@@ -593,7 +593,7 @@ export function OrbitNavbar() {
                   <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#1a4d4d] to-[#0d3333] p-5">
                     <div className="text-lg font-medium text-white">Deploy VPS &amp; AI Gateway</div>
                     <p className="mt-1 text-sm text-white/75">
-                      Mulai dari Rp 25.000/bulan, bayar saldo instan pakai QRIS.
+                      Mulai dari Rp 5.000/deploy, bayar saldo instan pakai QRIS.
                     </p>
                     <Link
                       to="/register"
